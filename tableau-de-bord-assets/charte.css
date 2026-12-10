@@ -1,4 +1,4 @@
-/* Charte Prisme du tableau de bord Présidentielle 2027 : polices et design tokens.
+/* Charte (maquette Figma « User needs ») du tableau de bord Présidentielle 2027 : polices et design tokens.
    Seul fichier où figurent des couleurs et des polices ; tableau-de-bord.html n'emploie que ces variables.
    Polices auto-hébergées sous licence SIL OFL 1.1 (voir fonts/OFL-*.txt). */
 
@@ -37,76 +37,53 @@
 }
 
 :root {
-  /* Encre (bleu nuit Prisme) */
-  --ink-900: #141A33;
-  --ink-700: #3A4160;
-  --ink-500: #6B7189;
-  --ink-300: #A9AEC0;
-  --ink-100: #E6E9F0;
+  /* Encre */
+  --ink-900: #000000;
+  --ink-700: #202020;
+  --ink-500: #5C5C5C;
+  --ink-300: #8E96A1;
+  --ink-title: #101828;
 
   /* Surfaces */
-  --surface-page: #E3E9FB;
-  --surface-card: #FFFFFF;
-  --surface-chart: #F7F8FB;
-  --surface-head: #E1E6F4;
-  --track: #ECEEF3;
-  --border: #D5DBEA;
-  --border-accent: #C6D2F6;
-  --rule-strong: #1B2A6B;   /* séparateurs du tableau des contenus */
   --white: #FFFFFF;
+  --surface-page: #E9F2F5;
+  --surface-chart: #F8F8F8;
+  --track: #F1F1F1;
+  --border: #B9B9B9;
+  --border-card: #E5E7EB;
+  --border-head: #DDDDDD;
+  --rule-chart: #D2E5EB;
 
   /* Accent et états */
-  --accent: #2A47D9;
-  --accent-soft: #DCE5FB;
-  --ok: #3FA45B;
-  --warn: #E08A1E;
-  --bad: #CC2C4E;
-  --time: #C8752E;          /* courbe du temps de lecture */
-  --time-avg: #8E3B16;      /* moyenne globale (pointillés) */
-  --tip-bg: #141A33;
+  --teal: #1F7D9B;
+  --teal-dark: #0F3E4C;
+  --teal-soft: #E9F2F5;
+  --teal-border: #9EC7D4;
+  --ok: #037115;
+  --ok-soft: #D9FBDC;
+  --warn: #AD4000;
+  --warn-soft: #FFE4C3;
+  --bad: #C70000;
+  --time: #4C97AF;          /* courbe et axe du temps de lecture */
+  --time-avg: #0F3E4C;      /* moyenne globale (pointillés) */
+  --tip-bg: #101828;
+  --logo-ring: conic-gradient(#F8056E, #FF191D, #FFC300, #79D8AA, #76A0FF, #2E2AD2, #99008F, #F8056E);
 
-  /* Logo (facettes du prisme) */
-  --logo-top: #D6247F;
-  --logo-left: #3D5AFE;
-  --logo-right: #F29220;
+  /* User needs (valeurs de la maquette Figma) */
+  --un-update-me: #76A0FF;
+  --un-explain-me: #3E70E1;
+  --un-summarize: #1C57DC;
+  --un-verify: #2E2AD2;
+  --un-give-me-perspective: #99008F;
+  --un-divert-me: #F8056E;
+  --un-inspire-me: #FF191D;
+  --un-feel: #FFC300;
+  --un-guide-me: #79D8AA;
 
-  /* User needs (palette Prisme). Taxonomie du POC : VERIFY porte la teinte « Why »,
-     DIVERT ME celle d'« Entertain me ». */
-  --un-give-me-perspective: #4A5FE3;
-  --un-explain-me: #5B90E6;
-  --un-guide-me: #A32A98;
-  --un-feel: #6516B0;
-  --un-summarize: #3D37BF;
-  --un-inspire-me: #CC2C4E;
-  --un-update-me: #6EC5EC;
-  --un-verify: #360F9B;
-  --un-divert-me: #C95A26;
+  /* Typographie : FranceTV Brown si elle est installée sur le poste, sinon Archivo (hébergée ici). */
+  --font-text: 'FranceTV Brown', 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Version claire (barres « Audience ») */
-  --un-give-me-perspective-soft: color-mix(in srgb, var(--un-give-me-perspective) 45%, var(--white));
-  --un-explain-me-soft: color-mix(in srgb, var(--un-explain-me) 45%, var(--white));
-  --un-guide-me-soft: color-mix(in srgb, var(--un-guide-me) 45%, var(--white));
-  --un-feel-soft: color-mix(in srgb, var(--un-feel) 45%, var(--white));
-  --un-summarize-soft: color-mix(in srgb, var(--un-summarize) 45%, var(--white));
-  --un-inspire-me-soft: color-mix(in srgb, var(--un-inspire-me) 45%, var(--white));
-  --un-update-me-soft: color-mix(in srgb, var(--un-update-me) 45%, var(--white));
-  --un-verify-soft: color-mix(in srgb, var(--un-verify) 45%, var(--white));
-  --un-divert-me-soft: color-mix(in srgb, var(--un-divert-me) 45%, var(--white));
-
-  /* Typographie */
-  --font-text: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fs-h1: 40px;
-  --fs-h2: 26px;
-  --fs-h3: 20px;
-  --fs-body: 15px;
-  --lh-body: 1.5;
-  --fs-small: 13px;
-
-  /* Formes */
-  --radius-card: 16px;
-  --radius-control: 10px;
-  --radius-bar: 999px;
-  --pad-card: 32px;
-  --focus-ring: 2px solid var(--accent);
-  --shadow-pop: 0 10px 30px rgba(20, 26, 51, .14);
+  --radius-pill: 24px;
+  --focus-ring: 2px solid var(--teal);
+  --shadow-pop: 0 10px 30px rgba(16, 24, 40, .14);
 }

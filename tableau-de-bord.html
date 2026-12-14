@@ -128,6 +128,7 @@ main { padding: 40px 0; display: grid; grid-template-columns: minmax(0, 1fr); ga
 table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: -6px; table-layout: fixed; min-width: 1020px; }
 thead th { height: 40px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--ink-500); border-bottom: 1px solid var(--border-head); white-space: nowrap; }
 .c-user { width: 60px; } .c-need { width: 224px; } .c-num { width: 124px; }
+td.conf-hi { color: var(--ok); font-weight: 600; } td.conf-mid { color: var(--warn); font-weight: 600; } td.conf-lo { color: var(--bad); font-weight: 600; }
 .th-title { display: flex; align-items: center; gap: 6px; }
 .th-title input { flex: 0 1 300px; min-width: 0; height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); }
 .iconbtn { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: none; cursor: pointer; }
@@ -725,6 +726,12 @@ footer p { margin: 0 0 4px; }
     $('prev').disabled = pageNo === 0;
     $('next').disabled = to >= list.length;
     const numCell = (l, text, title = '') => { const td = el('td', { className: 'c-num', textContent: text, title }); td.dataset.l = l; return td; };
+    // Confiance en entier ; vert > 80 %, orange 70-80 %, rouge < 70 % (seuils sur la valeur affichée).
+    const confCell = conf => {
+      const td = numCell('Confiance', conf != null ? pct(conf) : '-');
+      if (conf != null) { const v = Math.round(conf * 100); td.classList.add(v > 80 ? 'conf-hi' : v >= 70 ? 'conf-mid' : 'conf-lo'); }
+      return td;
+    };
     const rows = [];
     for (const { a, aud } of list.slice(from, to)) {
       const rt = readTime(a), open = openId === a.id, conf = confOf(a);
@@ -753,7 +760,7 @@ footer p { margin: 0 0 4px; }
       }
       const tr = el('tr', { className: 'row' }, title, user,
         el('td', { className: 'c-need' }, needEditor(a)),
-        numCell('Confiance', conf != null ? audFmt(conf) : '-'),
+        confCell(conf),
         numCell('Audience', aud != null ? audFmt(aud) : '-', a.visites != null ? `${nf(a.visites)} visites` + (rt != null ? ` · ${duration(rt)} de lecture par visite` : '') : 'Audience non mesurée'),
         numCell('Publication', parisDate(a.date)));
       tr.addEventListener('click', e => {

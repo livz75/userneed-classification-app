@@ -137,6 +137,14 @@ thead th { height: 40px; padding: 0 12px; text-align: left; font-weight: 400; co
 .conf.mid::before { content: '●'; font-size: 9px; color: #E08A00; }
 .conf.lo { border-color: #F3B5B5; background: #FDECEC; color: #A31B1B; }
 .conf.lo::before { content: '!'; }
+/* Filtre par niveau de confiance (pastilles cliquables, cumulables). */
+.conf-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; }
+.conf-filter .lbl { font-size: 14px; color: var(--ink-500); margin-right: 4px; }
+.conf-filter button.conf { cursor: pointer; font: inherit; font-weight: 600; opacity: .55; }
+.conf-filter button.conf:hover { opacity: .85; }
+.conf-filter button.conf[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px currentColor; }
+.conf-filter .n { font-weight: 400; }
+.conf-filter .reset { border: 0; background: none; padding: 0; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; color: var(--teal-dark); cursor: pointer; }
 .th-title { display: flex; align-items: center; gap: 6px; }
 .th-title input { flex: 0 1 300px; min-width: 0; height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); }
 .iconbtn { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: none; cursor: pointer; }
@@ -260,6 +268,7 @@ footer p { margin: 0 0 4px; }
 
     <section class="card" data-card="contenus" aria-labelledby="t-cont">
       <div class="card-head"><div><h2 id="t-cont">Contenu publié<span class="n"></span></h2><p class="sub">Consultez les contenus et ajustez les user needs depuis un seul tableau.</p></div></div>
+      <div class="conf-filter" id="conf-filter" role="group" aria-label="Filtrer par niveau de confiance"></div>
       <div class="table">
         <table>
           <thead><tr>
@@ -333,6 +342,12 @@ footer p { margin: 0 0 4px; }
 
   let all = [], audienceInfo = null, pageNo = 0, pageSize = 20, openId = null, tag = '';
   let sort = { key: 'date', dir: -1 };
+  // Niveaux de confiance affichés (vide = tous). Seuils sur la valeur arrondie affichée.
+  const confLv = new Set();
+  const CONF_LV = [['lo', 'Moins de 70 %', 'Confiance faible (moins de 70 %) : user need à revoir'],
+    ['mid', '70 à 79 %', 'Confiance moyenne (70 à 79 %) : à vérifier'],
+    ['hi', '80 % et plus', 'Confiance élevée (80 % et plus)']];
+  const levelOf = c => { if (c == null) return null; const v = Math.round(c * 100); return v >= 80 ? 'hi' : v >= 70 ? 'mid' : 'lo'; };
 
   // ── Filtres : ceux de la page, et ceux propres à une carte (null = synchronisée avec la page) ──
   // Pas de filtre par tag : la page ne couvre que le tag Présidentielle 2027 (sélection côté serveur).
@@ -680,7 +695,9 @@ footer p { margin: 0 0 4px; }
   function contentRows(arts) {
     const need = $('f-need').value, q = $('f-q').value.trim().toLowerCase();
     const V = arts.reduce((s, a) => s + (a.visites || 0), 0);
-    const list = arts.filter(a => (!need || a.user_need === need) && (!q || a.titre.toLowerCase().includes(q)))
+    const base = arts.filter(a => (!need || a.user_need === need) && (!q || a.titre.toLowerCase().includes(q)));
+    renderConfFilter(base);
+    const list = base.filter(a => !confLv.size || confLv.has(levelOf(confOf(a))))
       .map(a => ({ a, aud: a.visites != null && V ? a.visites / V : null }));
     const key = sort.key === 'audience' ? r => r.aud : sort.key === 'confiance' ? r => confOf(r.a) : r => r.a.date;
     // Les contenus sans mesure d'audience restent en fin de liste, quel que soit le sens.
@@ -723,6 +740,28 @@ footer p { margin: 0 0 4px; }
     return cell;
   }
 
+  // Pastilles-filtres avec le nombre de contenus de chaque niveau (après filtres user need et recherche).
+  function renderConfFilter(base) {
+    const n = { lo: 0, mid: 0, hi: 0 };
+    for (const a of base) { const l = levelOf(confOf(a)); if (l) n[l]++; }
+    const box = $('conf-filter');
+    const btns = CONF_LV.map(([lv, text, title]) => {
+      const b = el('button', { type: 'button', className: 'conf ' + lv, title }, text, el('span', { className: 'n', textContent: `(${nf(n[lv])})` }));
+      b.setAttribute('aria-pressed', String(confLv.has(lv)));
+      b.addEventListener('click', () => { confLv.has(lv) ? confLv.delete(lv) : confLv.add(lv); pageNo = 0; openId = null; renderContenus(pick('contenus')); });
+      return b;
+    });
+    const parts = [el('span', { className: 'lbl', textContent: 'Confiance' }), ...btns];
+    if (confLv.size) {
+      const r = el('button', { type: 'button', className: 'reset', textContent: 'Tout afficher' });
+      r.addEventListener('click', () => { confLv.clear(); pageNo = 0; renderContenus(pick('contenus')); });
+      parts.push(r);
+    }
+    const had = box.contains(document.activeElement) && document.activeElement.className;
+    box.replaceChildren(...parts);
+    if (had) box.querySelector('button.' + had.split(' ').join('.'))?.focus();   // garde le focus clavier après re-rendu
+  }
+
   function renderContenus(arts) {
     const list = contentRows(arts);
     const fixes = list.filter(({ a }) => a.corrige_le).length;
@@ -737,9 +776,9 @@ footer p { margin: 0 0 4px; }
     // Confiance en entier ; vert ≥ 80 %, orange 70-79 %, rouge < 70 % (seuils sur la valeur affichée).
     const confCell = conf => {
       const td = numCell('Confiance', conf != null ? '' : '-');
-      if (conf == null) return td;
-      const v = Math.round(conf * 100), lvl = v >= 80 ? 'hi' : v >= 70 ? 'mid' : 'lo';
-      td.title = { hi: 'Confiance élevée (80 % et plus)', mid: 'Confiance moyenne (70 à 79 %) : à vérifier', lo: 'Confiance faible (moins de 70 %) : user need à revoir' }[lvl];
+      const lvl = levelOf(conf);
+      if (!lvl) return td;
+      td.title = CONF_LV.find(l => l[0] === lvl)[2];
       td.append(el('span', { className: 'conf ' + lvl, textContent: pct(conf) }));
       return td;
     };

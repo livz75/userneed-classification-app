@@ -128,15 +128,15 @@ main { padding: 40px 0; display: grid; grid-template-columns: minmax(0, 1fr); ga
 table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: -6px; table-layout: fixed; min-width: 1020px; }
 thead th { height: 40px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--ink-500); border-bottom: 1px solid var(--border-head); white-space: nowrap; }
 .c-user { width: 60px; } .c-need { width: 224px; } .c-num { width: 124px; }
-/* Confiance : plus le score est bas, plus l'œil est attiré (forme + couleur + icône, pas la couleur seule). */
-.conf { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
-.conf::before { font-size: 11px; line-height: 1; }
-.conf.hi { color: var(--ok); }
+/* Confiance : 3 pastilles claires, même forme ; couleur + icône (pas la couleur seule). */
+.conf { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.conf::before { font-size: 11px; line-height: 1; font-weight: 700; }
+.conf.hi { border-color: #A8DDB0; background: #EAF8EC; color: #1E6B2C; }
 .conf.hi::before { content: '✓'; }
-.conf.mid { padding: 3px 10px; border: 1.5px solid #E08A00; border-radius: 999px; background: #FFF0D6; color: #8A4B00; }
-.conf.mid::before { content: '●'; color: #E08A00; font-size: 9px; }
-.conf.lo { padding: 4px 11px; border-radius: 999px; background: var(--bad); color: #fff; font-weight: 700; box-shadow: 0 1px 3px rgba(199,0,0,.35); }
-.conf.lo::before { content: '!'; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #fff; color: var(--bad); font-weight: 800; }
+.conf.mid { border-color: #F5C98A; background: #FFF3E0; color: #8A4B00; }
+.conf.mid::before { content: '●'; font-size: 9px; color: #E08A00; }
+.conf.lo { border-color: #F3B5B5; background: #FDECEC; color: #A31B1B; }
+.conf.lo::before { content: '!'; }
 .th-title { display: flex; align-items: center; gap: 6px; }
 .th-title input { flex: 0 1 300px; min-width: 0; height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); }
 .iconbtn { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: none; cursor: pointer; }
@@ -734,12 +734,12 @@ footer p { margin: 0 0 4px; }
     $('prev').disabled = pageNo === 0;
     $('next').disabled = to >= list.length;
     const numCell = (l, text, title = '') => { const td = el('td', { className: 'c-num', textContent: text, title }); td.dataset.l = l; return td; };
-    // Confiance en entier ; vert > 80 %, orange 70-80 %, rouge < 70 % (seuils sur la valeur affichée).
+    // Confiance en entier ; vert ≥ 80 %, orange 70-79 %, rouge < 70 % (seuils sur la valeur affichée).
     const confCell = conf => {
       const td = numCell('Confiance', conf != null ? '' : '-');
       if (conf == null) return td;
-      const v = Math.round(conf * 100), lvl = v > 80 ? 'hi' : v >= 70 ? 'mid' : 'lo';
-      td.title = { hi: 'Confiance élevée (> 80 %)', mid: 'Confiance moyenne (70-80 %) : à vérifier', lo: 'Confiance faible (< 70 %) : user need à revoir' }[lvl];
+      const v = Math.round(conf * 100), lvl = v >= 80 ? 'hi' : v >= 70 ? 'mid' : 'lo';
+      td.title = { hi: 'Confiance élevée (80 % et plus)', mid: 'Confiance moyenne (70 à 79 %) : à vérifier', lo: 'Confiance faible (moins de 70 %) : user need à revoir' }[lvl];
       td.append(el('span', { className: 'conf ' + lvl, textContent: pct(conf) }));
       return td;
     };

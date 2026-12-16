@@ -276,7 +276,7 @@ footer p { margin: 0 0 4px; }
             <th class="c-user"></th>
             <th class="c-need"><span class="th-need"><select id="f-need" aria-label="Filtrer par user need"><option value="">User need</option></select></span></th>
             <th class="c-num" aria-sort="none"><button type="button" class="sortbtn" data-sort="confiance" title="Confiance de Sonnet dans son classement">Confiance</button></th>
-            <th class="c-num" aria-sort="none"><button type="button" class="sortbtn" data-sort="audience" title="Part des visites Piano des contenus filtrés">Audience</button></th>
+            <th class="c-num" aria-sort="none"><button type="button" class="sortbtn" data-sort="audience" title="Nombre de visites mesuré par Piano">Audience</button></th>
             <th class="c-num" aria-sort="descending"><button type="button" class="sortbtn on" data-sort="date">Publication</button></th>
           </tr></thead>
           <tbody id="rows"></tbody>
@@ -696,12 +696,11 @@ footer p { margin: 0 0 4px; }
   // ── Contenus ──
   function contentRows(arts) {
     const need = $('f-need').value, q = $('f-q').value.trim().toLowerCase();
-    const V = arts.reduce((s, a) => s + (a.visites || 0), 0);
     const base = arts.filter(a => (!need || a.user_need === need) && (!q || a.titre.toLowerCase().includes(q)));
     renderConfFilter(base);
     const list = base.filter(a => !confLv.size || confLv.has(levelOf(confOf(a))))
-      .map(a => ({ a, aud: a.visites != null && V ? a.visites / V : null }));
-    const key = sort.key === 'audience' ? r => r.aud : sort.key === 'confiance' ? r => confOf(r.a) : r => r.a.date;
+      .map(a => ({ a }));
+    const key = sort.key === 'audience' ? r => r.a.visites : sort.key === 'confiance' ? r => confOf(r.a) : r => r.a.date;
     // Les contenus sans mesure d'audience restent en fin de liste, quel que soit le sens.
     list.sort((x, y) => {
       const kx = key(x), ky = key(y);
@@ -710,7 +709,6 @@ footer p { margin: 0 0 4px; }
     });
     return list;
   }
-  const audFmt = x => (x * 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + NB + '%';
   // Un classement corrigé à la main n'a plus de confiance IA.
   const confOf = a => a.corrige_le ? null : a.confiance;
 
@@ -785,7 +783,7 @@ footer p { margin: 0 0 4px; }
       return td;
     };
     const rows = [];
-    for (const { a, aud } of list.slice(from, to)) {
+    for (const { a } of list.slice(from, to)) {
       const rt = readTime(a), open = openId === a.id, conf = confOf(a);
       const chev = el('button', { type: 'button', className: 'iconbtn chevbtn' }, icon('<path d="m6 9 6 6 6-6"/>'));
       chev.setAttribute('aria-expanded', String(open)); chev.setAttribute('aria-label', 'Afficher la justification');
@@ -813,7 +811,7 @@ footer p { margin: 0 0 4px; }
       const tr = el('tr', { className: 'row' }, title, user,
         el('td', { className: 'c-need' }, needEditor(a)),
         confCell(conf),
-        numCell('Audience', aud != null ? audFmt(aud) : '-', a.visites != null ? `${nf(a.visites)} visites` + (rt != null ? ` · ${duration(rt)} de lecture par visite` : '') : 'Audience non mesurée'),
+        numCell('Audience', a.visites != null ? nf(a.visites) : '-', a.visites != null ? `${nf(a.visites)} visites` + (rt != null ? ` · ${duration(rt)} de lecture par visite` : '') : 'Audience non mesurée'),
         numCell('Publication', parisDate(a.date)));
       tr.addEventListener('click', e => {
         if (e.target.closest('a, .need-edit, .attr')) return;

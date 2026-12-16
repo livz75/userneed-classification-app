@@ -304,7 +304,7 @@ footer p { margin: 0 0 4px; }
 
 <script>
 (function () {
-  // Ordre de la maquette, commun à tous les graphiques.
+  // Ordre de la maquette : menus et Temporalité (Répartition et Performance trient par valeur).
   const NEEDS = ['UPDATE ME', 'EXPLAIN ME', 'SUMMARIZE', 'VERIFY', 'GIVE ME PERSPECTIVE', 'DIVERT ME', 'INSPIRE ME', 'FEEL', 'GUIDE ME'];
   const slug = u => u.toLowerCase().replace(/ /g, '-');
   const label = u => u.charAt(0) + u.slice(1).toLowerCase();   // GIVE ME PERSPECTIVE → Give me perspective
@@ -520,8 +520,10 @@ footer p { margin: 0 0 4px; }
   }
 
   // ── Répartition ──
+  // Parts décroissantes (à égalité : ordre de la maquette) ; ordre commun à Répartition et Performance.
   const shares = arts => NEEDS.map(u => ({ u, n: arts.filter(a => a.user_need === u).length }))
-    .map(r => ({ ...r, share: arts.length ? r.n / arts.length : 0 }));
+    .map(r => ({ ...r, share: arts.length ? r.n / arts.length : 0 }))
+    .sort((x, y) => y.n - x.n);
 
   function renderRepartition(arts) {
     if (!arts.length) { $('rep').replaceChildren(el('p', { className: 'empty', textContent: 'Aucun contenu pour ces filtres.' })); return; }
@@ -652,7 +654,7 @@ footer p { margin: 0 0 4px; }
   function renderTemporalite(arts) {
     const box = $('months');
     let months = [...new Set(arts.map(a => a.mois))].sort();
-    const order = shares(arts).filter(r => r.n).map(r => r.u);
+    const order = NEEDS.filter(u => arts.some(a => a.user_need === u));   // ordre fixe de la maquette
     if (!months.length) { box.replaceChildren(el('p', { className: 'empty', textContent: 'Aucun contenu pour ces filtres.' })); $('months-legend').replaceChildren(); return; }
     const oneYear = new Set(months.map(m => m.slice(0, 4))).size === 1;
     // Une seule année : les douze mois, les mois vides restant en gris.
